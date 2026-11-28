@@ -38,6 +38,24 @@ body{
 .schirm{display:none}
 .schirm.is-active{display:block}
 
+/* ---------- Probelauf ---------- */
+.probe-banner{
+  position:relative;z-index:2;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  justify-content:center;padding:7px 12px;
+  background:repeating-linear-gradient(135deg,#8a5a12 0 12px,#6f480e 12px 24px);
+  color:#fff6e0;font-size:.78rem;font-weight:600;
+  border-bottom:2px solid rgba(255,211,110,.5);
+}
+.probe-text{font-family:var(--schrift-display);font-size:.85rem;letter-spacing:.5px}
+.probe-wahl{display:flex;align-items:center;gap:5px}
+.probe-banner select,.probe-weg{
+  font-family:var(--schrift-text);font-weight:600;font-size:.76rem;color:#2a1c0e;
+  background:var(--papier);border:2px solid rgba(0,0,0,.3);border-radius:7px;
+  padding:3px 6px;cursor:pointer;
+}
+/* Im Probelauf etwas Abstand nach oben, der Streifen sitzt ja darüber. */
+body.ist-probe #app{padding-top:8px}
+
 /* ---------- Schnee ---------- */
 .schnee{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .flocke{

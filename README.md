@@ -32,6 +32,23 @@ Der Dezember zieht an:
 | 13.–18. | Minus kommt dazu |
 | 19.–24. | alles gemischt |
 
+## Vorher ausprobieren
+
+Vor dem 1. Dezember ist alles zu – zum Anschauen taugt der Kalender dann nicht.
+Mit `?tag=N` in der Adresse tut er so, als wäre der N. Dezember:
+
+| | |
+|---|---|
+| [?tag=1](https://keilerse.github.io/Adventskalender/?tag=1) | der erste Tag, Baum noch dunkel |
+| [?tag=10](https://keilerse.github.io/Adventskalender/?tag=10) | mittendrin, mit nachholbaren Türchen |
+| [?tag=24](https://keilerse.github.io/Adventskalender/?tag=24) | Heiliger Abend, alles offen |
+
+Oben läuft dann ein Streifen mit, in dem sich der Tag umstellen lässt. **Der
+Probelauf rührt den echten Kalender nicht an:** Er schreibt in einen eigenen
+Spielstand (`advent.probe.<kind>`) und gleicht nichts mit dem anderen Handy ab –
+sonst stünden am 1. Dezember schon offene Türchen da. „Zurücksetzen" leert nur
+den Probelauf.
+
 ## Auf zwei Handys spielen
 
 Ohne Anmeldung und ohne Code-Eingabe. Das erste Handy würfelt sich beim Start

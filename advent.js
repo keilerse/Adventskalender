@@ -30,6 +30,22 @@
   const TUEREN = 24;
   const AUFGABEN = 10;
 
+  /* ================= Probemodus =================
+     Vor dem 1. Dezember ist alles zu - zum Ausprobieren taugt der Kalender
+     dann nicht. Mit ?tag=10 in der Adresse tut er so, als wäre der 10.
+     Dezember.
+
+     Der Probelauf rührt den echten Kalender nicht an: Er schreibt in einen
+     eigenen Spielstand und gleicht NICHT mit dem anderen Handy ab. Sonst
+     stünden am 1. Dezember schon offene Türchen da. */
+  const probeTag = (function(){
+    const m = /[?&]tag=(\d{1,2})/.exec(location.search);
+    if(!m) return 0;
+    const n = Number(m[1]);
+    return (n >= 1 && n <= TUEREN) ? n : 0;
+  })();
+  const probe = probeTag > 0;
+
   /* Ein Spruch je Türchen - mal Witz, mal Weihnachtswissen. */
   const SPRUECHE = [
     "Warum rechnet der Weihnachtsmann so gern? Weil er auf jede Frage eine Gabe hat.",
@@ -104,7 +120,7 @@
     return kinder.filter(k => k.id === id)[0] || kinder[0];
   }
   let kind = kindLesen();
-  const standKey = () => "advent." + kind.id;
+  const standKey = () => (probe ? "advent.probe." : "advent.") + kind.id;
 
   /* ================= Spielstand =================
      { "2026": { "1": {fertig:true, richtig:9, sterne:3}, ... } }
@@ -199,6 +215,8 @@
      jeder Reihenfolge und beliebig oft - deshalb braucht es keine Sperren. */
   let syncLaeuft = false;
   function syncen(still){
+    /* Im Probelauf bleibt die Datenbank unberührt. */
+    if(probe){ if(!still) syncSagen("Probelauf – es wird nichts abgeglichen."); return Promise.resolve(false); }
     if(syncLaeuft) return Promise.resolve(false);
     if(!navigator.onLine){ if(!still) syncSagen("Kein Netz – wird später nachgeholt."); return Promise.resolve(false); }
     syncLaeuft = true;
@@ -271,6 +289,7 @@
      Ein Türchen ist auf, sobald sein Tag da ist; verpasste bleiben offen,
      damit ein vergessener Tag nicht verloren ist. Künftige bleiben zu. */
   function heute(){
+    if(probe) return probeTag;
     const d = new Date();
     if(d.getFullYear() !== JAHR || d.getMonth() !== 11) return 0;   /* 11 = Dezember */
     return Math.min(TUEREN, d.getDate());
@@ -730,6 +749,25 @@
     $("kind-name").textContent = kind.name || "Du";
   }
 
+  /* Oben ein deutlicher Streifen, damit niemand den Probelauf mit dem
+     echten Kalender verwechselt. */
+  function probeZeichnen(){
+    const b = $("probe-banner");
+    b.hidden = !probe;
+    if(!probe) return;
+    $("probe-text").textContent = "Probelauf: So sieht der " + probeTag + ". Dezember aus.";
+    document.body.classList.add("ist-probe");
+    $("probe-tage").value = String(probeTag);
+    /* Gleich sagen, dass hier nichts gespeichert wird, was zählt. */
+    syncSagen("Probelauf – es wird nichts abgeglichen.");
+  }
+  function probeLeeren(){
+    kinder.forEach(k => { try{ localStorage.removeItem("advent.probe." + k.id); }catch(e){} });
+    stand = standLaden();
+    tuerenZeichnen(); baumZeichnen(false);
+    syncSagen("Probelauf zurückgesetzt.");
+  }
+
   /* ================= Start ================= */
   const vomLink = linkEinlesen();
   schneeBauen();
@@ -790,6 +828,12 @@
     }
   });
 
+  probeZeichnen();
+  $("btn-probe-weg").addEventListener("click", probeLeeren);
+  $("probe-tage").addEventListener("change", e => {
+    const t = Number(e.target.value);
+    location.search = t ? "?tag=" + t : "";
+  });
   if(vomLink) syncSagen("Mit dem anderen Handy verbunden.");
   syncen(true);
   /* Beim Zurückkommen auf die Seite noch einmal abgleichen - dann ist der
@@ -804,5 +848,5 @@
                     heute:heute, JAHR:JAHR, TUEREN:TUEREN, AUFGABEN:AUFGABEN,
                     code:()=>code, kinder:()=>kinder, kind:()=>kind,
                     koppelLink:koppelLink, zuDraht:zuDraht, vonDraht:vonDraht,
-                    syncen:syncen, DB:DB };
+                    syncen:syncen, DB:DB, probe:probe, probeTag:probeTag };
 })();
