@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rechen-Adventskalender</title>
+<meta name="theme-color" content="#0b1b2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="advent.css?v=1">
+</head>
+<body>
+<div class="schnee" id="schnee" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ============ KALENDER ============ -->
+  <section class="schirm is-active" id="schirm-kalender">
+    <h1 class="titel">
+      <span class="zeile1">Rechen-Advent</span>
+      <span class="zeile2">24 Türchen bis Weihnachten</span>
+    </h1>
+
+    <button class="kind-leiste" id="btn-kind" type="button">
+      <span class="kind-bild" id="kind-bild">🙂</span>
+      <span class="kind-info">
+        <span class="kind-kopf">Wer rechnet?</span>
+        <span class="kind-name" id="kind-name"></span>
+      </span>
+      <span class="kind-pfeil">›</span>
+    </button>
+
+    <!-- Der Baum wächst mit: je geschafftem Türchen ein Licht mehr. -->
+    <div class="baum-block">
+      <div class="baum" id="baum" aria-hidden="true"></div>
+      <div class="baum-text" id="baum-text"></div>
+    </div>
+
+    <div class="tueren" id="tueren"></div>
+
+    <p class="fuss" id="fuss"></p>
+  </section>
+
+</div>
+
+<!-- ============ TÜRCHEN ============ -->
+<div class="overlay" id="ov-tag">
+  <div class="tag-karte">
+    <div class="tag-kopf">
+      <span class="tag-nr" id="tag-nr">1</span>
+      <span class="tag-fortschritt" id="tag-fortschritt"></span>
+      <button class="tag-zu" id="btn-tag-zu" type="button" aria-label="Zurück">✕</button>
+    </div>
+
+    <!-- Für jede richtige Antwort wandert ein Geschenk in den Schlitten. -->
+    <div class="schlitten">
+      <div class="schlitten-geschenke" id="schlitten"></div>
+      <div class="schlitten-bild">🛷</div>
+    </div>
+
+    <div class="tafel">
+      <div class="aufgabe" id="aufgabe">24 + 3 = ?</div>
+      <div class="meldung" id="meldung"></div>
+    </div>
+
+    <div class="eingabe">
+      <div class="reihe-block">
+        <span class="reihe-titel">Zehner</span>
+        <div class="reihe" id="reihe-zehner"></div>
+      </div>
+      <div class="reihe-block">
+        <span class="reihe-titel">Einer</span>
+        <div class="reihe" id="reihe-einer"></div>
+      </div>
+      <button class="knopf" id="btn-ab" type="button" disabled>
+        <span>Abschicken</span>
+        <span class="knopf-zahl" id="knopf-zahl"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TAG GESCHAFFT ============ -->
+<div class="overlay" id="ov-fertig">
+  <div class="overlay-karte">
+    <div class="fertig-bild" id="fertig-bild">🎁</div>
+    <h2 id="fertig-titel">Türchen geschafft!</h2>
+    <div class="sterne" id="fertig-sterne"></div>
+    <p id="fertig-text"></p>
+    <div class="spruch" id="fertig-spruch"></div>
+    <button class="knopf" id="btn-fertig-zu" type="button">Zum Kalender</button>
+  </div>
+</div>
+
+<!-- ============ KINDERWAHL ============ -->
+<div class="overlay" id="ov-kind">
+  <div class="overlay-karte">
+    <h2>Wer rechnet?</h2>
+    <div class="kind-gitter" id="kind-gitter"></div>
+    <p class="hinweis">Die Kinder kommen aus dem Rechen-Ritter.</p>
+    <button class="mini" id="btn-kind-zu" type="button">Zurück</button>
+  </div>
+</div>
+
+<script src="advent.js?v=1"></script>
+</body>
+</html>

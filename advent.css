@@ -1,0 +1,242 @@
+/* =====================================================================
+   advent.css – Winternacht: dunkelblauer Himmel, Schnee, warmes Licht.
+   Eigenes Aussehen, nur die beiden Schriften teilt es sich mit den
+   anderen Spielen.
+   ===================================================================== */
+:root{
+  --nacht:#0b1b2e;
+  --nacht-tief:#050d18;
+  --karte:#16324f;
+  --karte-tief:#0e2239;
+  --tuer:#1d4063;
+  --tuer-tief:#132b45;
+  --gold:#ffd36e;
+  --warm:#ff9f2e;
+  --rot:#e2483d;
+  --tanne:#2f7d4e;
+  --tanne-hell:#4aa86b;
+  --papier:#fdf6e8;
+  --papier-tief:#ecdfc6;
+  --tinte:#20160c;
+  --gruen:#5ac77f;
+  --schrift-display:"Luckiest Guy","Trebuchet MS",Verdana,sans-serif;
+  --schrift-text:"Fredoka","Trebuchet MS",Verdana,sans-serif;
+  --r-gross:20px;
+  --r-klein:11px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:
+    radial-gradient(130% 70% at 50% 0%,#1d3a5c 0%,transparent 60%),
+    linear-gradient(var(--nacht),var(--nacht-tief) 75%);
+  min-height:100vh;color:var(--papier);font-family:var(--schrift-text);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-x:hidden;
+}
+#app{max-width:430px;margin:0 auto;padding:12px 14px 30px;position:relative;z-index:1}
+.schirm{display:none}
+.schirm.is-active{display:block}
+
+/* ---------- Schnee ---------- */
+.schnee{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flocke{
+  position:absolute;top:-6vh;color:#fff;opacity:.75;
+  animation:fallen linear infinite;
+}
+@keyframes fallen{
+  0%{transform:translateY(-6vh) translateX(0) rotate(0)}
+  100%{transform:translateY(108vh) translateX(var(--drift)) rotate(260deg)}
+}
+
+/* ---------- Kopf ---------- */
+.titel{text-align:center;margin:4px 0 12px}
+.titel .zeile1{display:block;font-family:var(--schrift-display);
+  font-size:clamp(1.9rem,9.5vw,2.6rem);color:var(--gold);letter-spacing:1px;line-height:1.05;
+  text-shadow:0 0 20px rgba(255,180,60,.4)}
+.titel .zeile2{display:block;font-size:.86rem;font-weight:500;opacity:.75;margin-top:3px}
+
+.kind-leiste{
+  display:flex;align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:8px 13px;
+  background:rgba(255,255,255,.07);border:2px solid rgba(255,211,110,.3);border-radius:var(--r-gross);
+  color:var(--papier);font-family:var(--schrift-text);text-align:left;cursor:pointer;
+  transition:transform .08s,background .15s;
+}
+.kind-leiste:active{transform:translateY(2px);background:rgba(255,255,255,.13)}
+.kind-bild{font-size:1.7rem;line-height:1}
+.kind-info{display:flex;flex-direction:column;line-height:1.2}
+.kind-kopf{font-size:.68rem;letter-spacing:1px;text-transform:uppercase;opacity:.6}
+.kind-name{font-family:var(--schrift-display);font-size:1.1rem;color:var(--gold)}
+.kind-pfeil{margin-left:auto;font-size:1.4rem;opacity:.6}
+
+/* ---------- Der Baum ---------- */
+.baum-block{text-align:center;margin-bottom:12px}
+.baum{position:relative;width:150px;height:150px;margin:0 auto}
+.baum-teil{position:absolute;left:50%;transform:translateX(-50%);
+  border-left:solid transparent;border-right:solid transparent;border-bottom:solid var(--tanne)}
+.baum-stamm{position:absolute;left:50%;bottom:0;width:16px;height:16px;margin-left:-8px;
+  background:#6b4a2a;border-radius:0 0 3px 3px}
+.baum-stern{position:absolute;left:50%;top:-6px;margin-left:-11px;font-size:1.35rem;line-height:1;
+  filter:grayscale(1) opacity(.35);transition:filter .5s}
+.baum-stern.an{filter:none;animation:sternBlink 2.4s ease-in-out infinite}
+@keyframes sternBlink{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+/* Je geschafftem Türchen geht ein Licht an. */
+.licht{
+  position:absolute;width:9px;height:9px;border-radius:50%;margin:-4.5px 0 0 -4.5px;
+  background:#20364d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+  transition:background .45s,box-shadow .45s;
+}
+.licht.an{animation:lichtFlackern 3s ease-in-out infinite}
+@keyframes lichtFlackern{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+.licht.neu{animation:lichtAn .8s ease-out}
+@keyframes lichtAn{0%{transform:scale(.2)}55%{transform:scale(2.1)}100%{transform:scale(1)}}
+.baum-text{font-weight:600;font-size:.85rem;opacity:.8;margin-top:7px}
+
+/* ---------- Die 24 Türchen ---------- */
+.tueren{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tuer{
+  position:relative;aspect-ratio:1;cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(var(--tuer),var(--tuer-tief));color:var(--papier);
+  border:2px solid rgba(255,211,110,.28);border-radius:var(--r-klein);
+  box-shadow:0 4px 0 rgba(0,0,0,.45);font-family:var(--schrift-display);
+  font-size:1.5rem;line-height:1;transition:transform .08s,box-shadow .08s;
+}
+.tuer:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+/* Verschneites Dach auf jedem Türchen. */
+.tuer::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:#eaf3ff;border-radius:var(--r-klein) var(--r-klein) 40% 60%/ 0 0 100% 100%;opacity:.85}
+.tuer .nr{position:relative;z-index:1}
+/* Heute: leuchtet und pocht. */
+.tuer.heute{border-color:var(--gold);box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 16px rgba(255,211,110,.55);
+  animation:tuerPochen 2.2s ease-in-out infinite}
+@keyframes tuerPochen{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* Geschafft: offen, mit Geschenk. */
+.tuer.auf{background:linear-gradient(#2d5d3f,#1b3a28);border-color:var(--tanne-hell)}
+.tuer.auf .nr{font-size:.75rem;position:absolute;top:6px;left:7px;opacity:.75}
+.tuer .gabe{font-size:1.5rem;line-height:1}
+.tuer .sterne-mini{position:absolute;bottom:4px;left:0;right:0;font-size:.52rem;letter-spacing:-1px}
+/* Verpasst, aber nachholbar. */
+.tuer.offen-alt{border-style:dashed;border-color:rgba(255,211,110,.45)}
+/* Noch zu: zugeschneit. */
+.tuer.zu{opacity:.42;cursor:default;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tuer.zu .nr{opacity:.55}
+.tuer.zu .schloss{position:absolute;bottom:4px;right:6px;font-size:.6rem;opacity:.7}
+
+.fuss{text-align:center;font-size:.78rem;opacity:.6;margin-top:14px;line-height:1.4}
+
+/* ---------- Türchen-Fenster ---------- */
+.overlay{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;
+  background:rgba(5,13,24,.9);z-index:20;overflow-y:auto;
+}
+.overlay.is-offen{display:flex}
+.tag-karte{
+  width:100%;max-width:400px;display:grid;gap:9px;
+  background:linear-gradient(var(--karte),var(--karte-tief));
+  border:3px solid rgba(255,211,110,.45);border-radius:var(--r-gross);padding:12px;
+}
+.tag-kopf{display:flex;align-items:center;gap:10px}
+.tag-nr{font-family:var(--schrift-display);font-size:1.5rem;color:var(--gold);line-height:1}
+.tag-nr::before{content:"Türchen "}
+.tag-fortschritt{font-size:.82rem;opacity:.75;margin-left:auto}
+.tag-zu{background:none;border:none;color:var(--papier);font-size:1.3rem;line-height:1;
+  cursor:pointer;opacity:.6;padding:2px 4px}
+
+/* Der Schlitten füllt sich mit jeder richtigen Antwort. */
+.schlitten{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r-klein);
+  background:rgba(0,0,0,.3)}
+.schlitten-bild{font-size:1.5rem;line-height:1}
+.schlitten-geschenke{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;min-height:22px;align-items:center}
+.gabe-platz{font-size:.95rem;line-height:1;text-align:center;opacity:.17}
+.gabe-platz.voll{opacity:1;animation:gabeRein .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gabeRein{0%{transform:translateY(-14px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+
+.tafel{
+  background:linear-gradient(var(--papier),var(--papier-tief));color:var(--tinte);
+  border-radius:var(--r-klein);padding:12px 10px;text-align:center;
+}
+.aufgabe{font-family:var(--schrift-display);font-size:clamp(2rem,11vw,2.8rem);line-height:1.1;
+  letter-spacing:2px}
+.aufgabe .luecke{display:inline-block;min-width:1.2em;border-bottom:5px solid var(--rot);color:var(--rot)}
+.meldung{font-weight:600;font-size:.88rem;min-height:1.3em;margin-top:4px;opacity:.85}
+.meldung.gut{color:#1d7a3f}
+.meldung.schlecht{color:#b43415}
+
+.eingabe{display:grid;gap:6px}
+.reihe-block{display:flex;align-items:center;gap:7px}
+.reihe-titel{font-family:var(--schrift-display);font-size:.76rem;letter-spacing:1px;
+  color:var(--gold);width:3.9em;flex-shrink:0}
+.reihe{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;flex:1;min-width:0}
+.taste{
+  font-family:var(--schrift-text);font-weight:700;font-size:1rem;height:40px;padding:0;
+  color:var(--tinte);background:linear-gradient(var(--papier),var(--papier-tief));
+  border:2px solid rgba(255,211,110,.45);border-radius:9px;
+  box-shadow:0 3px 0 rgba(0,0,0,.45);cursor:pointer;
+  transition:transform .07s,box-shadow .07s,background .15s;
+}
+.taste:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.taste.gewaehlt{background:linear-gradient(var(--gold),var(--warm));border-color:#fff2cf}
+.reihe.gesperrt .taste{opacity:.55;pointer-events:none}
+
+.knopf{
+  font-family:var(--schrift-display);font-size:1.25rem;letter-spacing:.5px;color:var(--tinte);
+  background:linear-gradient(var(--gold),var(--warm));border:3px solid #c97d14;
+  border-radius:var(--r-gross);padding:11px 18px;cursor:pointer;width:100%;
+  box-shadow:0 5px 0 #a4650f;transition:transform .08s,box-shadow .08s,opacity .15s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.knopf:active{transform:translateY(3px);box-shadow:0 2px 0 #a4650f}
+.knopf[disabled]{opacity:.42;cursor:default}
+.knopf-zahl{font-size:1.45rem;color:#6b3d00}
+
+.mini{
+  display:block;margin:0 auto;font-family:var(--schrift-text);font-weight:600;font-size:.85rem;
+  color:var(--papier);background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:8px 18px;cursor:pointer;width:max-content;
+}
+
+/* ---------- Abschluss & Kinderwahl ---------- */
+.overlay-karte{
+  width:100%;max-width:340px;text-align:center;display:grid;gap:11px;
+  background:linear-gradient(var(--karte),var(--karte-tief));
+  border:3px solid rgba(255,211,110,.5);border-radius:var(--r-gross);padding:20px 17px;
+}
+.overlay-karte h2{font-family:var(--schrift-display);font-size:1.5rem;color:var(--gold);font-weight:400}
+.overlay-karte p{font-size:.93rem;line-height:1.35}
+.fertig-bild{font-size:3.4rem;line-height:1;animation:gabePoppt .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gabePoppt{0%{transform:scale(.3) rotate(-18deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:none}}
+.sterne{font-size:2.1rem;line-height:1;min-height:1em}
+.sterne .stern{display:inline-block;animation:sternAn .45s ease-out}
+.sterne .stern.voll{filter:drop-shadow(0 0 9px rgba(255,211,110,.8))}
+@keyframes sternAn{0%{transform:scale(.2) rotate(-40deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+.spruch{
+  background:rgba(255,255,255,.08);border:2px dashed rgba(255,211,110,.35);
+  border-radius:var(--r-klein);padding:10px 12px;font-size:.88rem;line-height:1.4;
+}
+.kind-gitter{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kind-knopf{
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  background:rgba(255,255,255,.07);color:var(--papier);
+  border:2px solid rgba(255,211,110,.3);border-radius:var(--r-klein);padding:10px 6px;
+  font-family:var(--schrift-text);transition:transform .08s,border-color .15s,background .15s;
+}
+.kind-knopf:active{transform:translateY(2px)}
+.kind-knopf.aktiv{border-color:var(--gold);background:rgba(255,211,110,.16)}
+.kind-knopf-bild{font-size:1.7rem;line-height:1}
+.kind-knopf-name{font-family:var(--schrift-display);font-size:.92rem;line-height:1.1;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hinweis{font-size:.78rem;opacity:.7}
+
+/* Funken für richtige Antworten. */
+.funke{position:fixed;pointer-events:none;z-index:40;font-size:1rem;
+  animation:funkeWeg 1s ease-out forwards}
+@keyframes funkeWeg{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(160deg)}
+}
+
+@media (min-width:520px){
+  #app{max-width:470px}
+  .taste{height:46px;font-size:1.15rem}
+}
