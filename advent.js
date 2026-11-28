@@ -59,23 +59,49 @@
   ];
 
   /* ================= Kinder =================
-     Der Kalender liegt auf derselben Adresse wie der Rechen-Ritter, also
-     teilen sich beide den Speicher des Browsers. Die Konten werden nur
-     gelesen; angelegt werden sie drüben. */
-  function kindListe(){
+     Der Kalender führt eine eigene Liste. Beim allerersten Start übernimmt
+     er die Kinder aus dem Rechen-Ritter, der auf derselben Adresse liegt und
+     sich deshalb den Speicher des Browsers mit ihm teilt - so muss niemand
+     Namen doppelt eintippen. Danach ist die Liste eigenständig: Umbenennen
+     hier ändert den Rechen-Ritter nicht.
+
+     Die Kennungen sind wichtig: Sie müssen auf beiden Handys gleich sein,
+     sonst lässt sich der Fortschritt nicht zusammenführen. Darum wandern sie
+     beim Verbinden mit über den Link. */
+  const BILDER = ["🦊","🐼","🦁","🐯","🐸","🐵","🦉","🐧","🦄","🐙","🐝","🦖",
+                  "⭐","🎄","🎅","⛄","🦌","🍪","🎁","🔔","🧝","🐻"];
+
+  function neueKennung(){
+    return "k" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+  function kinderLaden(){
+    try{
+      const eigen = JSON.parse(localStorage.getItem("advent.kinder") || "null");
+      if(Array.isArray(eigen) && eigen.length) return eigen.filter(x => x && x.id);
+    }catch(e){}
+    /* Erster Start: aus dem Rechen-Ritter übernehmen. */
     try{
       const l = JSON.parse(localStorage.getItem("rechenritter.konten") || "[]");
-      return Array.isArray(l) ? l.filter(x => x && x.id) : [];
-    }catch(e){ return []; }
-  }
-  function kindLesen(){
-    const l = kindListe();
-    try{
-      const id = localStorage.getItem("rechenritter.aktiv");
-      const k = l.filter(x => x.id === id)[0];
-      if(k) return k;
+      if(Array.isArray(l) && l.length){
+        const aus = l.filter(x => x && x.id)
+                     .map(x => ({ id:x.id, name:x.name || "Kind", bild:x.bild || "🙂" }));
+        if(aus.length) return aus;
+      }
     }catch(e){}
-    return l.length ? l[0] : { id:"gast", name:"Du", bild:"🙂" };
+    return [{ id: neueKennung(), name:"Kind", bild:"⭐" }];
+  }
+  function kinderSichern(){
+    try{
+      localStorage.setItem("advent.kinder", JSON.stringify(kinder));
+      localStorage.setItem("advent.aktiv", kind.id);
+    }catch(e){}
+  }
+  let kinder = kinderLaden();
+  const kindListe = () => kinder;
+  function kindLesen(){
+    let id = null;
+    try{ id = localStorage.getItem("advent.aktiv"); }catch(e){}
+    return kinder.filter(k => k.id === id)[0] || kinder[0];
   }
   let kind = kindLesen();
   const standKey = () => "advent." + kind.id;
@@ -114,6 +140,132 @@
 
   const geschafft = () => Object.keys(stand[JAHR] || {})
                                 .filter(t => stand[JAHR][t].fertig).length;
+
+  /* ================= Zwei Handys =================
+     Gesynct wird über eine Firebase-Datenbank, erreichbar über zwei
+     gewöhnliche fetch-Aufrufe - kein SDK, kein Anmelden.
+
+     Den Familiencode würfelt das erste Handy selbst aus; niemand muss etwas
+     eintippen. Auf das zweite Handy kommt er über einen Link, den man einmal
+     verschickt: darin stecken der Code UND die Kinder samt ihren Kennungen.
+     Ohne die gleichen Kennungen liesse sich der Fortschritt nicht paaren.
+
+     Firebase macht aus Schlüsseln wie "1" oder "2026" von sich aus Listen.
+     Auf der Leitung heissen die Tage deshalb t1..t24 und die Jahre j2026. */
+  const DB = "https://adventskalender-45649-default-rtdb.europe-west1.firebasedatabase.app";
+  const CODE_LAENGE = 32;
+
+  function codeLaden(){
+    let c = null;
+    try{ c = localStorage.getItem("advent.code"); }catch(e){}
+    if(c && c.length >= 24) return c;
+    c = "";
+    const zeichen = "abcdefghijkmnpqrstuvwxyz23456789";
+    const roh = new Uint8Array(CODE_LAENGE);
+    (window.crypto || window.msCrypto).getRandomValues(roh);
+    for(let i=0;i<CODE_LAENGE;i++) c += zeichen[roh[i] % zeichen.length];
+    try{ localStorage.setItem("advent.code", c); }catch(e){}
+    return c;
+  }
+  let code = codeLaden();
+
+  const zuDraht = st => {
+    const aus = {};
+    Object.keys(st || {}).forEach(j => {
+      aus["j"+j] = {};
+      Object.keys(st[j] || {}).forEach(t => aus["j"+j]["t"+t] = st[j][t]);
+    });
+    return aus;
+  };
+  const vonDraht = o => {
+    const aus = {};
+    Object.keys(o || {}).forEach(j => {
+      if(j.charAt(0) !== "j") return;
+      aus[j.slice(1)] = {};
+      Object.keys(o[j] || {}).forEach(t => {
+        if(t.charAt(0) === "t") aus[j.slice(1)][t.slice(1)] = o[j][t];
+      });
+    });
+    return aus;
+  };
+
+  function syncSagen(text, art){
+    const el = $("sync-zeile");
+    el.textContent = text || "";
+    el.className = "sync-zeile" + (art ? " " + art : "");
+  }
+
+  /* Holen, mit dem Eigenen vereinen, zurückschreiben. Das ist gefahrlos in
+     jeder Reihenfolge und beliebig oft - deshalb braucht es keine Sperren. */
+  let syncLaeuft = false;
+  function syncen(still){
+    if(syncLaeuft) return Promise.resolve(false);
+    if(!navigator.onLine){ if(!still) syncSagen("Kein Netz – wird später nachgeholt."); return Promise.resolve(false); }
+    syncLaeuft = true;
+    if(!still) syncSagen("Gleiche ab …", "laeuft");
+    const pfad = DB + "/familien/" + code + "/" + kind.id + ".json";
+    return fetch(pfad)
+      .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+      .then(fremd => {
+        const vereint = staendeVereinen(stand, vonDraht(fremd));
+        const geaendert = JSON.stringify(vereint) !== JSON.stringify(stand);
+        stand = vereint;
+        if(geaendert){ standSichern(); tuerenZeichnen(); baumZeichnen(false); }
+        return fetch(pfad, { method:"PUT", body: JSON.stringify(zuDraht(stand)) });
+      })
+      .then(r => {
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        syncSagen("Abgeglichen " + new Date().toLocaleTimeString("de-AT",
+                  { hour:"2-digit", minute:"2-digit" }));
+        return true;
+      })
+      .catch(e => {
+        syncSagen("Abgleich klappt gerade nicht.", "schief");
+        return false;
+      })
+      .then(x => { syncLaeuft = false; return x; });
+  }
+
+  /* Der Link für das zweite Handy: Code und Kinder stecken hinter der Raute,
+     die schickt der Browser nie an den Server. */
+  const b64 = s => btoa(unescape(encodeURIComponent(s)))
+                     .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const entb64 = s => decodeURIComponent(escape(
+                      atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+  function koppelLink(){
+    const paket = { c: code, k: kinder.map(k => [k.id, k.name, k.bild]) };
+    return location.origin + location.pathname + "#v=" + b64(JSON.stringify(paket));
+  }
+
+  /* Wurde die Seite über einen solchen Link geöffnet, übernimmt sie Code und
+     Kinder - und nimmt mit, was auf diesem Handy schon gerechnet wurde. */
+  function linkEinlesen(){
+    const h = location.hash || "";
+    if(h.indexOf("#v=") !== 0) return false;
+    try{
+      const p = JSON.parse(entb64(h.slice(3)));
+      if(!p || !p.c || p.c.length < 24) return false;
+      const altCode = code, altKind = kind.id;
+      code = p.c;
+      try{ localStorage.setItem("advent.code", code); }catch(e){}
+      if(Array.isArray(p.k) && p.k.length){
+        /* Was dieses Handy schon gerechnet hat, dem ersten Kind zuschlagen -
+           sonst wäre es nach dem Verbinden verschwunden. */
+        const altStand = standLaden();
+        kinder = p.k.map(x => ({ id:x[0], name:x[1] || "Kind", bild:x[2] || "⭐" }));
+        kind = kinder[0];
+        kinderSichern();
+        if(Object.keys(altStand).length && altKind !== kind.id){
+          stand = staendeVereinen(standLaden(), altStand);
+          standSichern();
+        }else{
+          stand = standLaden();
+        }
+      }
+      history.replaceState(null, "", location.pathname);
+      return altCode !== code;
+    }catch(e){ return false; }
+  }
 
   /* ================= Datum =================
      Ein Türchen ist auf, sobald sein Tag da ist; verpasste bleiben offen,
@@ -484,6 +636,7 @@
     $("ov-fertig").classList.add("is-offen");
     tuerenZeichnen();
     baumZeichnen(neuesLicht);
+    syncen(true);
   }
 
   /* ================= Kinderwahl ================= */
@@ -491,13 +644,6 @@
     const box = $("kind-gitter");
     box.innerHTML = "";
     const liste = kindListe();
-    if(!liste.length){
-      const p = document.createElement("p");
-      p.className = "hinweis";
-      p.textContent = "Noch kein Kind angelegt – das geht im Rechen-Ritter.";
-      box.appendChild(p);
-      return;
-    }
     liste.forEach(k => {
       const b = document.createElement("button");
       b.type = "button";
@@ -511,15 +657,73 @@
   }
   function kindWechseln(id){
     if(id !== kind.id){
-      try{ localStorage.setItem("rechenritter.aktiv", id); }catch(e){}
       lauf.zaehler++;
-      kind = kindLesen();
+      kind = kinder.filter(k => k.id === id)[0] || kinder[0];
+      kinderSichern();
       stand = standLaden();
       kindZeichnen();
       tuerenZeichnen();
       baumZeichnen(false);
+      syncen(true);
     }
     $("ov-kind").classList.remove("is-offen");
+  }
+
+  /* ---- Name und Bild ---- */
+  let nameFuer = null;          /* null = neuer Spieler */
+  let nameBild = "⭐";
+  function bildWahlZeichnen(){
+    const box = $("bild-wahl");
+    box.innerHTML = "";
+    BILDER.forEach(b => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "bild-knopf" + (b === nameBild ? " gewaehlt" : "");
+      el.textContent = b;
+      el.addEventListener("click", ()=>{ nameBild = b; bildWahlZeichnen(); });
+      box.appendChild(el);
+    });
+  }
+  function nameOeffnen(k){
+    nameFuer = k;
+    nameBild = k ? (k.bild || "⭐") : waehle(BILDER);
+    $("name-titel").textContent = k ? "Spieler umbenennen" : "Neuer Spieler";
+    $("name-feld").value = k ? (k.name || "") : "";
+    /* Den letzten Spieler kann man nicht löschen - sonst stünde man ohne da. */
+    $("btn-name-weg").hidden = !k || kinder.length < 2;
+    bildWahlZeichnen();
+    $("ov-kind").classList.remove("is-offen");
+    $("ov-name").classList.add("is-offen");
+    setTimeout(()=>$("name-feld").focus(), 60);
+  }
+  function nameSpeichern(){
+    const n = ($("name-feld").value || "").trim().slice(0,14) || "Kind";
+    if(nameFuer){
+      nameFuer.name = n; nameFuer.bild = nameBild;
+    }else{
+      const neu = { id: neueKennung(), name:n, bild:nameBild };
+      kinder.push(neu);
+      kind = neu;
+      stand = standLaden();
+    }
+    kinderSichern();
+    $("ov-name").classList.remove("is-offen");
+    kindZeichnen(); tuerenZeichnen(); baumZeichnen(false);
+    kindGitterZeichnen();
+    $("ov-kind").classList.add("is-offen");
+  }
+  function nameLoeschen(){
+    if(!nameFuer || kinder.length < 2) return;
+    const weg = nameFuer.id;
+    kinder = kinder.filter(k => k.id !== weg);
+    try{ localStorage.removeItem("advent." + weg); }catch(e){}
+    if(kind.id === weg) kind = kinder[0];
+    kinderSichern();
+    stand = standLaden();
+    $("ov-name").classList.remove("is-offen");
+    kindZeichnen(); tuerenZeichnen(); baumZeichnen(false);
+    kindGitterZeichnen();
+    $("ov-kind").classList.add("is-offen");
   }
   function kindZeichnen(){
     $("kind-bild").textContent = kind.bild || "🙂";
@@ -527,6 +731,7 @@
   }
 
   /* ================= Start ================= */
+  const vomLink = linkEinlesen();
   schneeBauen();
   baumBauen();
   kindZeichnen();
@@ -551,9 +756,53 @@
     $("ov-kind").classList.add("is-offen");
   });
   $("btn-kind-zu").addEventListener("click", ()=>$("ov-kind").classList.remove("is-offen"));
+  $("btn-kind-neu").addEventListener("click", ()=>nameOeffnen(null));
+  $("btn-kind-aendern").addEventListener("click", ()=>nameOeffnen(kind));
+  $("btn-name-ok").addEventListener("click", nameSpeichern);
+  $("btn-name-weg").addEventListener("click", nameLoeschen);
+  $("btn-name-zu").addEventListener("click", ()=>{
+    $("ov-name").classList.remove("is-offen");
+    kindGitterZeichnen();
+    $("ov-kind").classList.add("is-offen");
+  });
+  $("name-feld").addEventListener("keydown", e => { if(e.key === "Enter") nameSpeichern(); });
+
+  $("btn-koppeln").addEventListener("click", ()=>{
+    $("koppel-link").textContent = koppelLink();
+    $("koppel-hinweis").textContent = "";
+    $("btn-teilen").hidden = !navigator.share;
+    $("ov-koppeln").classList.add("is-offen");
+  });
+  $("btn-koppel-zu").addEventListener("click", ()=>$("ov-koppeln").classList.remove("is-offen"));
+  $("btn-teilen").addEventListener("click", ()=>{
+    const url = koppelLink();
+    if(navigator.share) navigator.share({ title:"Rechen-Adventskalender", url:url })
+      .catch(()=>{});
+  });
+  $("btn-kopieren").addEventListener("click", ()=>{
+    const url = koppelLink();
+    const fertig = ()=>$("koppel-hinweis").textContent = "Link kopiert.";
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(fertig)
+        .catch(()=>$("koppel-hinweis").textContent = "Bitte den Link oben von Hand kopieren.");
+    }else{
+      $("koppel-hinweis").textContent = "Bitte den Link oben von Hand kopieren.";
+    }
+  });
+
+  if(vomLink) syncSagen("Mit dem anderen Handy verbunden.");
+  syncen(true);
+  /* Beim Zurückkommen auf die Seite noch einmal abgleichen - dann ist der
+     Stand aktuell, auch wenn das andere Handy zwischendurch gerechnet hat. */
+  document.addEventListener("visibilitychange", ()=>{
+    if(!document.hidden) syncen(true);
+  });
 
   /* Für die Testläufe sichtbar, sonst nichts nach aussen. */
   window.ADVENT = { lauf:lauf, standJetzt:()=>stand, tagAufgaben:tagAufgaben,
                     tagStufe:tagStufe, staendeVereinen:staendeVereinen,
-                    heute:heute, JAHR:JAHR, TUEREN:TUEREN, AUFGABEN:AUFGABEN };
+                    heute:heute, JAHR:JAHR, TUEREN:TUEREN, AUFGABEN:AUFGABEN,
+                    code:()=>code, kinder:()=>kinder, kind:()=>kind,
+                    koppelLink:koppelLink, zuDraht:zuDraht, vonDraht:vonDraht,
+                    syncen:syncen, DB:DB };
 })();

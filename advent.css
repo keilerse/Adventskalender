@@ -25,6 +25,7 @@
   --r-klein:11px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
 body{
   background:
     radial-gradient(130% 70% at 50% 0%,#1d3a5c 0%,transparent 60%),
@@ -226,6 +227,35 @@ body{
 .kind-knopf-name{font-family:var(--schrift-display);font-size:.92rem;line-height:1.1;
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hinweis{font-size:.78rem;opacity:.7}
+
+/* ---------- Zweites Handy, Name und Bild ---------- */
+.koppel-knopf{margin-top:12px}
+.sync-zeile{text-align:center;font-size:.74rem;opacity:.55;margin-top:7px;min-height:1.1em}
+.sync-zeile.laeuft{opacity:.85;color:var(--gold)}
+.sync-zeile.schief{opacity:.85;color:#ffb4a0}
+
+.koppel-link{
+  word-break:break-all;font-family:monospace;font-size:.68rem;line-height:1.45;
+  background:rgba(0,0,0,.35);border:2px dashed rgba(255,211,110,.3);
+  border-radius:var(--r-klein);padding:9px 10px;max-height:5.4em;overflow:auto;
+}
+.kind-knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kind-knoepfe .mini{width:100%;font-size:.8rem;padding:8px 6px}
+
+.name-feld{
+  width:100%;font-family:var(--schrift-display);font-size:1.3rem;text-align:center;
+  color:var(--tinte);background:linear-gradient(var(--papier),var(--papier-tief));
+  border:3px solid rgba(255,211,110,.5);border-radius:var(--r-klein);padding:10px 12px;
+}
+.name-feld:focus{outline:none;border-color:var(--gold)}
+.bild-wahl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.bild-knopf{
+  aspect-ratio:1;font-size:1.3rem;line-height:1;cursor:pointer;padding:0;
+  background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:9px;
+  transition:transform .07s,border-color .15s,background .15s;
+}
+.bild-knopf:active{transform:translateY(2px)}
+.bild-knopf.gewaehlt{border-color:var(--gold);background:rgba(255,211,110,.2)}
 
 /* Funken für richtige Antworten. */
 .funke{position:fixed;pointer-events:none;z-index:40;font-size:1rem;

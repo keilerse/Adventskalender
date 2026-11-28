@@ -32,15 +32,66 @@ Der Dezember zieht an:
 | 13.–18. | Minus kommt dazu |
 | 19.–24. | alles gemischt |
 
+## Auf zwei Handys spielen
+
+Ohne Anmeldung und ohne Code-Eingabe. Das erste Handy würfelt sich beim Start
+selbst einen 32-stelligen Familiencode aus – davon merkt niemand etwas. Für das
+zweite Handy gibt es den Knopf **„Zweites Handy verbinden"**: Er erzeugt einen
+Link, den man einmal verschickt (WhatsApp, AirDrop, egal). Auf dem anderen Gerät
+einmal antippen – fertig. Im Link stecken der Code **und** die Kinder samt ihren
+Kennungen; ohne gleiche Kennungen liesse sich der Fortschritt nicht paaren.
+
+Abgeglichen wird beim Start, beim Zurückkommen auf die Seite und nach jedem
+fertigen Türchen: holen, mit dem Eigenen vereinen, zurückschreiben. Weil der
+Spielstand nur wächst, ist das in jeder Reihenfolge und beliebig oft gefahrlos –
+es braucht keine Sperren und es kann nichts verloren gehen. Ohne Netz läuft alles
+weiter und wird beim nächsten Mal nachgeholt.
+
+Verbindet man ein Handy, auf dem schon gerechnet wurde, wandert dessen Stand mit
+in die gemeinsame Ablage.
+
+### Die Datenbank
+
+Firebase Realtime Database, angesprochen über zwei gewöhnliche `fetch`-Aufrufe –
+kein SDK. Auf der Leitung heissen die Tage `t1`…`t24` und die Jahre `j2026`:
+Firebase macht aus rein numerischen Schlüsseln sonst von selbst Listen.
+
+Die Regeln lassen nur den eigenen Zweig zu und prüfen die Form:
+
+```json
+{
+  "rules": {
+    "familien": {
+      "$code": {
+        ".read":  "$code.length >= 24",
+        ".write": "$code.length >= 24",
+        "$kind": { "$jahr": { "$tag": {
+          "fertig":  { ".validate": "newData.isBoolean()" },
+          "richtig": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10" },
+          "sterne":  { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+          "$rest":   { ".validate": false }
+        } } }
+      }
+    }
+  }
+}
+```
+
+Auflisten kann niemand etwas, und die Struktur ist so eng, dass die Datenbank
+nicht als fremder Speicher taugt. Das ist Schutz durch einen unerratbaren Code,
+keine Anmeldung – für einen Vornamen und „neun von zehn richtig" angemessen.
+
 ## Technisches
 
 Kein Framework, kein Build-Schritt: `index.html`, `advent.css`, `advent.js`. Die
 Klänge (Schlittenglöckchen, „Kling, Glöckchen“) erzeugt die Web Audio API direkt
 im Browser, es werden keine Dateien geladen.
 
-Die Kinder kommen aus dem Rechen-Ritter: Beide Seiten liegen auf derselben
-Adresse `keilerse.github.io` und teilen sich damit den Speicher des Browsers.
-Gelesen werden nur Name und Bild; angelegt werden Konten weiterhin dort.
+Der Kalender führt eine **eigene Kinderliste**: umbenennen, anlegen, löschen,
+Bild wählen. Beim allerersten Start übernimmt er die Kinder aus dem
+Rechen-Ritter, der auf derselben Adresse `keilerse.github.io` liegt und sich
+deshalb den Speicher des Browsers mit ihm teilt – so muss niemand Namen doppelt
+eintippen. Danach sind die Listen getrennt: Umbenennen hier ändert drüben nichts.
 
 ### Der Spielstand ist auf Zusammenführen gebaut
 
@@ -60,7 +111,8 @@ Darauf setzt die geplante Synchronisierung zwischen zwei Handys auf.
 
 ## Ändern
 
-`SPRUECHE` (die 24 Sprüche), `GABEN` (das Symbol je Türchen), `tagStufe()` (wie
-der Dezember anzieht) und `AUFGABEN` (zehn je Tag) stehen oben in `advent.js`.
+`SPRUECHE` (die 24 Sprüche), `GABEN` (das Symbol je Türchen), `BILDER` (die
+Avatare), `tagStufe()` (wie der Dezember anzieht), `AUFGABEN` (zehn je Tag) und
+`DB` (die Datenbank) stehen oben in `advent.js`.
 Das Jahr steht als `JAHR` – für den nächsten Advent hochzählen, die alten Stände
 bleiben daneben erhalten.

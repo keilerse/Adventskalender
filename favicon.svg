@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Rechen-Advent">
+  <title>Rechen-Advent</title>
+  <defs>
+    <linearGradient id="fNacht" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d3a5c"/><stop offset="1" stop-color="#070f1c"/>
+    </linearGradient>
+    <linearGradient id="fTanne" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4aa86b"/><stop offset="1" stop-color="#1e5c37"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fNacht)"/>
+  <!-- Schnee -->
+  <circle cx="11" cy="14" r="1.6" fill="#fff" opacity=".75"/>
+  <circle cx="53" cy="21" r="1.3" fill="#fff" opacity=".6"/>
+  <circle cx="16" cy="34" r="1.2" fill="#fff" opacity=".5"/>
+  <circle cx="50" cy="42" r="1.5" fill="#fff" opacity=".65"/>
+  <!-- Tannenbaum in drei Lagen -->
+  <path d="M32 11 21 29h22zM32 22 16 43h32zM32 34 12 55h40z"
+        fill="url(#fTanne)" stroke="#0d2c1a" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="28" y="53" width="8" height="7" rx="1.5" fill="#6b4a2a"/>
+  <!-- Lichter -->
+  <circle cx="26" cy="27" r="2.2" fill="#ffd36e"/>
+  <circle cx="38" cy="38" r="2.2" fill="#ff6b5b"/>
+  <circle cx="22" cy="48" r="2.2" fill="#6ec8ff"/>
+  <circle cx="42" cy="49" r="2.2" fill="#8ef0a4"/>
+  <!-- Pluszeichen als Stern an der Spitze: Rechnen und Weihnachten in einem -->
+  <path d="M29.4 5h5.2v3.4H38v5.2h-3.4V17h-5.2v-3.4H26V8.4h3.4z"
+        fill="#ffd36e" stroke="#7a4f06" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

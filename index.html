@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rechen-Adventskalender</title>
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1b2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="advent.css?v=1">
+<link rel="stylesheet" href="advent.css?v=2">
 </head>
 <body>
 <div class="schnee" id="schnee" aria-hidden="true"></div>
@@ -40,6 +44,9 @@
     <div class="tueren" id="tueren"></div>
 
     <p class="fuss" id="fuss"></p>
+
+    <button class="mini koppel-knopf" id="btn-koppeln" type="button">📱 Zweites Handy verbinden</button>
+    <p class="sync-zeile" id="sync-zeile"></p>
   </section>
 
 </div>
@@ -98,11 +105,42 @@
   <div class="overlay-karte">
     <h2>Wer rechnet?</h2>
     <div class="kind-gitter" id="kind-gitter"></div>
-    <p class="hinweis">Die Kinder kommen aus dem Rechen-Ritter.</p>
+    <div class="kind-knoepfe">
+      <button class="mini" id="btn-kind-neu" type="button">＋ Neuer Spieler</button>
+      <button class="mini" id="btn-kind-aendern" type="button">✏️ Umbenennen</button>
+    </div>
     <button class="mini" id="btn-kind-zu" type="button">Zurück</button>
   </div>
 </div>
 
-<script src="advent.js?v=1"></script>
+<!-- ============ NAME UND BILD ============ -->
+<div class="overlay" id="ov-name">
+  <div class="overlay-karte">
+    <h2 id="name-titel">Spieler umbenennen</h2>
+    <input class="name-feld" id="name-feld" type="text" maxlength="14"
+           placeholder="Name" autocomplete="off">
+    <div class="bild-wahl" id="bild-wahl"></div>
+    <button class="knopf" id="btn-name-ok" type="button">Fertig</button>
+    <button class="mini" id="btn-name-weg" type="button" hidden>Diesen Spieler löschen</button>
+    <button class="mini" id="btn-name-zu" type="button">Abbrechen</button>
+  </div>
+</div>
+
+<!-- ============ ZWEITES HANDY ============ -->
+<div class="overlay" id="ov-koppeln">
+  <div class="overlay-karte">
+    <div class="fertig-bild">📱</div>
+    <h2>Zweites Handy verbinden</h2>
+    <p>Schick diesen Link einmal an das andere Handy und tipp ihn dort an.
+       Danach sind beide Geräte verbunden – ohne Code, ohne Anmeldung.</p>
+    <div class="koppel-link" id="koppel-link"></div>
+    <button class="knopf" id="btn-teilen" type="button">Link verschicken</button>
+    <button class="mini" id="btn-kopieren" type="button">Link kopieren</button>
+    <p class="hinweis" id="koppel-hinweis"></p>
+    <button class="mini" id="btn-koppel-zu" type="button">Zurück</button>
+  </div>
+</div>
+
+<script src="advent.js?v=2"></script>
 </body>
 </html>
