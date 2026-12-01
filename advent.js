@@ -313,11 +313,20 @@
   }
   /* Schlittenglöckchen: hohe Töne dicht hintereinander. */
   const gloeckchen = () => { for(let i=0;i<5;i++) ton(1800 + zufall(-260,260), .13, "triangle", i*.07, .07); };
-  const klangGut    = () => { ton(784,.12,"triangle",0,.12); ton(1047,.18,"triangle",.09,.12); };
+  /* Schaltet die Hintergrundmusik und merkt sich das. */
+  function musikZeichnen(){
+    const el = $("btn-musik");
+    const an = MUSIK.musikAn();
+    el.textContent = (an ? "🔔" : "🔕") + " Weihnachtsmusik";
+    el.classList.toggle("an", an);
+  }
   const klangDaneben= () => ton(170,.24,"sawtooth",0,.09);
-  /* "Kling, Glöckchen, klingelingeling" - die ersten Töne. */
-  const KLING = [659,659,659, 587,587,587, 523,587,659,523];
-  const klangFertig = () => KLING.forEach((h,i)=>ton(h,.26,"triangle",i*.17,.12));
+  /* Jede richtige Antwort spielt den nächsten Ton einer Fünftonleiter - nach
+     zehn Aufgaben ist von selbst eine kleine Melodie zusammengekommen. Das
+     Glockenspiel und die Lieder stehen in musik.js, beide Kalender teilen
+     sie sich. */
+  const klangGut = n => MUSIK.stufe(n - 1);
+  const klangFertig = tag => MUSIK.lied(tag - 1).name;
 
   /* ================= Aufgaben =================
      Dieselben Formen wie im Hochhaus. Kein Zehnerübergang: Bei Zehner-
@@ -607,7 +616,7 @@
       lauf.richtig++;
       const g = $("schlitten").children[lauf.richtig-1];
       if(g) g.classList.add("voll");
-      klangGut();
+      klangGut(lauf.richtig);
       funkeln(4);
       $("meldung").textContent = waehle(["Richtig!","Stimmt genau!","Super!","Treffer!","Prima!"]);
       $("meldung").className = "meldung gut";
@@ -638,11 +647,12 @@
     }
     const neuesLicht = !alt;
     $("ov-tag").classList.remove("is-offen");
-    klangFertig();
+    const lied = klangFertig(t);
     $("fertig-bild").textContent = gabeFuer(t);
     $("fertig-titel").textContent = "Türchen " + t + " geschafft!";
     $("fertig-text").textContent = lauf.richtig + " von " + AUFGABEN + " auf Anhieb richtig.";
     $("fertig-spruch").textContent = SPRUECHE[(t-1) % SPRUECHE.length];
+    $("fertig-lied").textContent = "🔔 " + lied;
     $("fertig-sterne").innerHTML = "";
     for(let i=0;i<3;i++){
       spaeter(()=>{
@@ -829,6 +839,15 @@
   });
 
   probeZeichnen();
+  $("btn-musik").addEventListener("click", ()=>{ MUSIK.umschalten(); musikZeichnen(); });
+  musikZeichnen();
+  /* Gemerkt heisst: beim nächsten Besuch wieder an - aber erst, wenn der
+     Browser Klang erlaubt, also nach der ersten Berührung. */
+  if(MUSIK.musikGemerkt()){
+    const anwerfen = ()=>{ MUSIK.starten(); musikZeichnen();
+      document.removeEventListener("pointerdown", anwerfen); };
+    document.addEventListener("pointerdown", anwerfen);
+  }
   $("btn-probe-weg").addEventListener("click", probeLeeren);
   $("probe-tage").addEventListener("change", e => {
     const t = Number(e.target.value);

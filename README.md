@@ -98,6 +98,30 @@ Auflisten kann niemand etwas, und die Struktur ist so eng, dass die Datenbank
 nicht als fremder Speicher taugt. Das ist Schutz durch einen unerratbaren Code,
 keine Anmeldung – für einen Vornamen und „neun von zehn richtig" angemessen.
 
+## Klang
+
+Beide Kalender teilen sich `musik.js`. Es wird **keine Datei geladen**: Jeder Ton
+entsteht aus zwei Sinusschwingungen – dem Grundton und der Oktave darüber, die
+schneller ausklingt. Das ergibt den hellen Anschlag eines Glockenspiels, und die
+Frage nach Tonrechten stellt sich gar nicht erst.
+
+**Jede richtige Antwort spielt den nächsten Ton einer Fünftonleiter.** Darin
+klingt jeder Ton zu jedem anderen gut, man kann sie also Schritt für Schritt
+hochgehen, ohne dass es je schief wird – nach zehn Aufgaben ist von selbst eine
+kleine Melodie zusammengekommen. Beim Lesen genauso.
+
+Zum Abschluss eines Türchens spielt ein Weihnachtslied, reihum nach Türchen:
+*Morgen kommt der Weihnachtsmann*, *O Tannenbaum*, *Stille Nacht*,
+*Kling, Glöckchen*. Alles Volkslieder, lange gemeinfrei, auf die bekannte
+Anfangszeile gekürzt und als Noten in `LIEDER` hinterlegt.
+
+**Hintergrundmusik** lässt sich auf beiden Startseiten anschalten
+(🔕 / 🔔 Weihnachtsmusik): dieselben Lieder, leise und langsam, mit Pausen
+dazwischen. Sie ist **standardmässig aus** – Musik, die von selbst losgeht, ist
+eine Zumutung – und merkt sich die Einstellung. Beim Wegschalten der Seite wird
+sie still, damit es nicht in der Tasche klingelt. Anlauten darf sie erst nach
+der ersten Berührung: Das ist eine Browserregel, kein Fehler.
+
 ## Technisches
 
 Kein Framework, kein Build-Schritt: `index.html`, `advent.css`, `advent.js`. Die

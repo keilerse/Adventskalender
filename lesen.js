@@ -125,65 +125,17 @@
   const offen = t => t <= heute();
 
   /* ================= Klang =================
-     Ein Glockenspiel aus zwei Sinustönen: der Grundton und die Oktave
-     darüber, die schneller ausklingt. Das gibt den hellen, metallischen
-     Anschlag, ohne dass eine Datei geladen werden muss. */
-  let hall = null;
-  function hallHolen(){
-    if(!hall){
-      try{ hall = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
-    }
-    return hall;
-  }
-  function glocke(hz, start, laut, dauer){
-    const h = hallHolen();
-    if(!h) return;
-    const t = h.currentTime + (start || 0);
-    [[1, dauer || 1.5, laut || .16], [2, (dauer || 1.5) * .45, (laut || .16) * .35]].forEach(p => {
-      const o = h.createOscillator(), g = h.createGain();
-      o.type = "sine"; o.frequency.value = hz * p[0];
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(p[2], t + .012);
-      g.gain.exponentialRampToValueAtTime(.0001, t + p[1]);
-      o.connect(g); g.connect(h.destination);
-      o.start(t); o.stop(t + p[1] + .06);
-    });
-  }
-
-  const NOTEN = { C:523.25, D:587.33, E:659.25, F:698.46, G:783.99, A:880.00,
-                  H:987.77, c:1046.50, d:1174.66, e:1318.51, f:1396.91, g:1567.98,
-                  G1:392.00, A1:440.00, H1:493.88 };
-
-  /* Eine Fünftonleiter - damit klingt jeder Ton zu jedem anderen gut. So
-     baut sich über die zehn Wörter von selbst eine kleine Melodie auf. */
-  const LEITER = ["C","D","E","G","A","c","d","e","g","c"];
-
-  /* Alles Volkslieder, lange gemeinfrei. Vereinfacht auf die bekannte
-     Anfangszeile - mehr braucht es für einen Jubel nicht.
-     [Ton, Dauer in Vierteln] */
-  const LIEDER = [
-    { name:"Morgen kommt der Weihnachtsmann",
-      noten:[["C",1],["C",1],["G",1],["G",1],["A",1],["A",1],["G",2],
-             ["F",1],["F",1],["E",1],["E",1],["D",1],["D",1],["C",2]] },
-    { name:"O Tannenbaum",
-      noten:[["G1",1],["C",2],["C",1],["C",1],["D",2],["E",2],["E",1],["E",1],
-             ["F",2],["E",1],["D",1],["C",3]] },
-    { name:"Stille Nacht",
-      noten:[["G",1.5],["A",.5],["G",1],["E",2],["G",1.5],["A",.5],["G",1],["E",2],
-             ["d",2],["d",1],["H",2],["c",2],["c",1],["G",2]] },
-    { name:"Glockenspiel",
-      noten:[["C",1],["E",1],["G",1],["c",1],["G",1],["E",1],["C",2]] }
-  ];
-  function liedSpielen(nr){
-    const lied = LIEDER[nr % LIEDER.length];
-    let t = 0;
-    lied.noten.forEach(n => {
-      glocke(NOTEN[n[0]] || 523.25, t, .17, Math.max(.7, n[1] * .5));
-      t += n[1] * 0.3;
-    });
-    return lied.name;
-  }
+     Glockenspiel und Lieder stehen in musik.js - beide Kalender teilen sie
+     sich, damit es nicht zwei Fassungen davon gibt. */
+  const glocke = MUSIK.glocke, NOTEN = MUSIK.NOTEN;
   const klangNochmal = () => { glocke(392, 0, .1, .5); glocke(349.23, .12, .1, .6); };
+
+  function musikZeichnen(){
+    const el = $("btn-musik");
+    const an = MUSIK.musikAn();
+    el.textContent = (an ? "🔔" : "🔕") + " Weihnachtsmusik";
+    el.classList.toggle("an", an);
+  }
 
   /* ================= Zwei Handys ================= */
   const DB = "https://adventskalender-45649-default-rtdb.europe-west1.firebasedatabase.app";
@@ -465,7 +417,7 @@
       if(g) g.classList.add("voll");
       /* Jedes gelesene Wort spielt den nächsten Ton - nach zehn Wörtern ist
          eine kleine Melodie zusammengekommen. */
-      glocke(NOTEN[LEITER[Math.min(lauf.gelesen-1, LEITER.length-1)]], 0, .16, 1.4);
+      MUSIK.stufe(lauf.gelesen - 1);
     }else{
       lauf.nochmal.push(lauf.woerter[lauf.nr]);
       lauf.wiederholt++;
@@ -521,7 +473,7 @@
     }
     const neuesLicht = !alt;
     $("ov-tag").classList.remove("is-offen");
-    const lied = liedSpielen(t - 1);
+    const lied = MUSIK.lied(t - 1).name;
     konfetti();
     $("fertig-bild").textContent = gabeFuer(t);
     $("fertig-titel").textContent = "Türchen " + t + " gelesen!";
@@ -732,6 +684,13 @@
   });
 
   probeZeichnen();
+  $("btn-musik").addEventListener("click", ()=>{ MUSIK.umschalten(); musikZeichnen(); });
+  musikZeichnen();
+  if(MUSIK.musikGemerkt()){
+    const anwerfen = ()=>{ MUSIK.starten(); musikZeichnen();
+      document.removeEventListener("pointerdown", anwerfen); };
+    document.addEventListener("pointerdown", anwerfen);
+  }
   $("btn-probe-weg").addEventListener("click", probeLeeren);
   $("probe-tage").addEventListener("change", e => {
     const t = Number(e.target.value);
@@ -745,5 +704,5 @@
                    tagWoerter:tagWoerter, heute:heute, kind:()=>kind,
                    kinder:()=>kinder, code:()=>code, dbZweig:dbZweig,
                    probe:probe, probeTag:probeTag, syncen:syncen,
-                   staendeVereinen:staendeVereinen, LIEDER:LIEDER };
+                   staendeVereinen:staendeVereinen, LIEDER:MUSIK.LIEDER };
 })();

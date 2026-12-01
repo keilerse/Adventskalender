@@ -249,6 +249,10 @@ body.ist-probe #app{padding-top:8px}
 
 /* ---------- Zweites Handy, Name und Bild ---------- */
 .koppel-knopf{margin-top:12px}
+/* Der Musikknopf zeigt an, ob gerade gespielt wird. */
+.musik-knopf.an{border-color:var(--gold);color:var(--gold);background:rgba(255,211,110,.14)}
+.lied-zeile{font-weight:600;color:var(--gold);font-size:.88rem}
+.lied-zeile:empty{display:none}
 .sync-zeile{text-align:center;font-size:.74rem;opacity:.55;margin-top:7px;min-height:1.1em}
 .sync-zeile.laeuft{opacity:.85;color:var(--gold)}
 .sync-zeile.schief{opacity:.85;color:#ffb4a0}
