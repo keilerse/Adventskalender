@@ -67,6 +67,24 @@ weiter und wird beim nächsten Mal nachgeholt.
 Verbindet man ein Handy, auf dem schon gerechnet wurde, wandert dessen Stand mit
 in die gemeinsame Ablage.
 
+Unter der Abgleich-Zeile steht ein **Familienkürzel** – die ersten fünf Zeichen
+des Codes. Stimmen sie auf beiden Handys überein, gehören die Geräte zusammen;
+stehen dort verschiedene, ist der Link nicht angekommen. Das spart das Raten.
+
+### Wenn nichts ankommt
+
+**Der häufigste Grund ist der Browser im Chat.** Tippt man den Link direkt in
+WhatsApp oder Signal an, öffnet er sich im eingebauten Browser der App – und der
+hat seinen eigenen Speicher. Die Verbindung lebt dann dort und fehlt im
+richtigen Browser. Abhilfe: im Menü (⋯ oder Teilen-Symbol) **„In Safari öffnen"**
+bzw. **„Im Browser öffnen"** wählen und den Kalender von dort aus auf den
+Startbildschirm legen.
+
+Der zweite Grund ist harmloser: Rechen- und Lese-Kalender haben **getrennte
+Zweige** in der Datenbank (`<kind>` und `<kind>-lesen`). Wer nur gerechnet hat,
+sieht im Lese-Kalender nichts – da ist schlicht noch nichts zu holen. Der Code
+und die Kinder gelten dagegen für beide, ein Link genügt also für beides.
+
 ### Die Datenbank
 
 Firebase Realtime Database, angesprochen über zwei gewöhnliche `fetch`-Aufrufe –

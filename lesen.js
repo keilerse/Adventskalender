@@ -130,6 +130,14 @@
   const glocke = MUSIK.glocke, NOTEN = MUSIK.NOTEN;
   const klangNochmal = () => { glocke(392, 0, .1, .5); glocke(349.23, .12, .1, .6); };
 
+  /* Ein kurzes Kürzel des Familiencodes. Stimmen die fünf Zeichen auf beiden
+     Handys überein, gehören sie zusammen - sonst ist der Link nicht
+     angekommen, und das sieht man sofort statt es zu erraten. */
+  function familieZeichnen(){
+    const el = $("familie-zeile");
+    if(el) el.textContent = "Familie " + code.slice(0, 5);
+  }
+
   function musikZeichnen(){
     const el = $("btn-musik");
     const an = MUSIK.musikAn();
@@ -671,7 +679,8 @@
 
   $("btn-koppeln").addEventListener("click", ()=>{
     $("koppel-link").textContent = koppelLink();
-    $("koppel-hinweis").textContent = "";
+    $("koppel-hinweis").textContent =
+      "Auf beiden Handys muss danach dasselbe Kürzel stehen: " + code.slice(0, 5);
     $("btn-teilen").hidden = !navigator.share;
     $("ov-koppeln").classList.add("is-offen");
   });
@@ -693,6 +702,7 @@
   probeZeichnen();
   $("btn-musik").addEventListener("click", ()=>{ MUSIK.umschalten(); musikZeichnen(); });
   musikZeichnen();
+  familieZeichnen();
   if(MUSIK.musikGemerkt()){
     const anwerfen = ()=>{ MUSIK.fortsetzen(); musikZeichnen();
       document.removeEventListener("pointerdown", anwerfen); };
@@ -703,7 +713,7 @@
     const t = Number(e.target.value);
     location.search = t ? "?tag=" + t : "";
   });
-  if(vomLink) syncSagen("Mit dem anderen Handy verbunden.");
+  if(vomLink){ syncSagen("Mit dem anderen Handy verbunden."); familieZeichnen(); }
   syncen(true);
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) syncen(true); });
 

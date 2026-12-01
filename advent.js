@@ -314,6 +314,14 @@
   /* Schlittenglöckchen: hohe Töne dicht hintereinander. */
   const gloeckchen = () => { for(let i=0;i<5;i++) ton(1800 + zufall(-260,260), .13, "triangle", i*.07, .07); };
   /* Schaltet die Hintergrundmusik und merkt sich das. */
+  /* Ein kurzes Kürzel des Familiencodes. Stimmen die fünf Zeichen auf beiden
+     Handys überein, gehören sie zusammen - sonst ist der Link nicht
+     angekommen, und das sieht man sofort statt es zu erraten. */
+  function familieZeichnen(){
+    const el = $("familie-zeile");
+    if(el) el.textContent = "Familie " + code.slice(0, 5);
+  }
+
   function musikZeichnen(){
     const el = $("btn-musik");
     const an = MUSIK.musikAn();
@@ -824,7 +832,8 @@
 
   $("btn-koppeln").addEventListener("click", ()=>{
     $("koppel-link").textContent = koppelLink();
-    $("koppel-hinweis").textContent = "";
+    $("koppel-hinweis").textContent =
+      "Auf beiden Handys muss danach dasselbe Kürzel stehen: " + code.slice(0, 5);
     $("btn-teilen").hidden = !navigator.share;
     $("ov-koppeln").classList.add("is-offen");
   });
@@ -848,6 +857,7 @@
   probeZeichnen();
   $("btn-musik").addEventListener("click", ()=>{ MUSIK.umschalten(); musikZeichnen(); });
   musikZeichnen();
+  familieZeichnen();
   /* Gemerkt heisst: beim nächsten Besuch wieder an - aber erst, wenn der
      Browser Klang erlaubt, also nach der ersten Berührung. */
   if(MUSIK.musikGemerkt()){
@@ -860,7 +870,7 @@
     const t = Number(e.target.value);
     location.search = t ? "?tag=" + t : "";
   });
-  if(vomLink) syncSagen("Mit dem anderen Handy verbunden.");
+  if(vomLink){ syncSagen("Mit dem anderen Handy verbunden."); familieZeichnen(); }
   syncen(true);
   /* Beim Zurückkommen auf die Seite noch einmal abgleichen - dann ist der
      Stand aktuell, auch wenn das andere Handy zwischendurch gerechnet hat. */

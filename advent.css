@@ -254,6 +254,8 @@ body.ist-probe #app{padding-top:8px}
 .lied-zeile{font-weight:600;color:var(--gold);font-size:.88rem}
 .lied-zeile:empty{display:none}
 .sync-zeile{text-align:center;font-size:.74rem;opacity:.55;margin-top:7px;min-height:1.1em}
+.familie-zeile{text-align:center;font-size:.72rem;opacity:.42;margin-top:2px;
+  font-family:monospace;letter-spacing:1px}
 .sync-zeile.laeuft{opacity:.85;color:var(--gold)}
 .sync-zeile.schief{opacity:.85;color:#ffb4a0}
 
