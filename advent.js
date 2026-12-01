@@ -522,6 +522,9 @@
                  zehner:null, einer:null, gesperrt:false, zaehler:0 };
 
   function tagOeffnen(t){
+    /* Im Türchen klingen die eigenen Töne - die Hintergrundmusik schweigt
+       solange, sonst liegt beides übereinander. */
+    MUSIK.pausieren();
     lauf.zaehler++;
     lauf.tag = t;
     lauf.aufgaben = tagAufgaben(t);
@@ -797,8 +800,12 @@
   $("btn-tag-zu").addEventListener("click", ()=>{
     lauf.zaehler++;
     $("ov-tag").classList.remove("is-offen");
+    MUSIK.fortsetzen();
   });
-  $("btn-fertig-zu").addEventListener("click", ()=>$("ov-fertig").classList.remove("is-offen"));
+  $("btn-fertig-zu").addEventListener("click", ()=>{
+    $("ov-fertig").classList.remove("is-offen");
+    MUSIK.fortsetzen();
+  });
   $("btn-kind").addEventListener("click", ()=>{
     kindGitterZeichnen();
     $("ov-kind").classList.add("is-offen");
@@ -844,7 +851,7 @@
   /* Gemerkt heisst: beim nächsten Besuch wieder an - aber erst, wenn der
      Browser Klang erlaubt, also nach der ersten Berührung. */
   if(MUSIK.musikGemerkt()){
-    const anwerfen = ()=>{ MUSIK.starten(); musikZeichnen();
+    const anwerfen = ()=>{ MUSIK.fortsetzen(); musikZeichnen();
       document.removeEventListener("pointerdown", anwerfen); };
     document.addEventListener("pointerdown", anwerfen);
   }

@@ -118,8 +118,24 @@ Anfangszeile gekürzt und als Noten in `LIEDER` hinterlegt.
 **Hintergrundmusik** lässt sich auf beiden Startseiten anschalten
 (🔕 / 🔔 Weihnachtsmusik): dieselben Lieder, leise und langsam, mit Pausen
 dazwischen. Sie ist **standardmässig aus** – Musik, die von selbst losgeht, ist
-eine Zumutung – und merkt sich die Einstellung. Beim Wegschalten der Seite wird
-sie still, damit es nicht in der Tasche klingelt. Anlauten darf sie erst nach
+eine Zumutung – und merkt sich die Einstellung.
+
+**Sie läuft nur auf dem Kalender.** Sobald ein Türchen offen ist, schweigt sie:
+Dort klingen die eigenen Töne, und zwei Melodien übereinander ergeben Brei. Beim
+Schliessen kommt sie von selbst zurück. Dasselbe beim Wegschalten der Seite,
+damit es nicht in der Tasche klingelt.
+
+Drei Schalter entscheiden darüber, und genau eine Stelle (`pruefen()`) wertet sie
+aus – so können sie sich nicht widersprechen:
+
+| | |
+|---|---|
+| `gewollt` | was eingestellt wurde, bleibt gespeichert |
+| `pausiert` | ein Türchen ist offen |
+| `document.hidden` | die Seite liegt in der Tasche |
+
+Der Knopf zeigt dabei den **Wunsch**, nicht ob gerade Töne kommen – sonst stünde
+dort „aus", während nur ein Türchen offen ist. Anlauten darf die Musik erst nach
 der ersten Berührung: Das ist eine Browserregel, kein Fehler.
 
 ## Technisches

@@ -86,43 +86,55 @@ const MUSIK = (function(){
   /* ---- Hintergrundmusik ----
      Leise, langsam, mit Pausen zwischen den Liedern: Sie soll den Raum füllen,
      nicht den Vordergrund besetzen. Standardmässig AUS - Musik, die von selbst
-     losgeht, ist eine Zumutung. */
-  const KEY = "advent.musik";
-  let laeuft = false, uhr = null, naechstes = 0;
+     losgeht, ist eine Zumutung.
 
-  const an = () => { try{ return localStorage.getItem(KEY) === "an"; }catch(e){ return false; } };
-  const merken = w => { try{ localStorage.setItem(KEY, w ? "an" : "aus"); }catch(e){} };
+     Drei Dinge entscheiden, ob gerade gespielt wird:
+       gewollt   - was der Mensch eingestellt hat, bleibt gespeichert
+       pausiert  - ein Türchen ist offen; dort klingen die eigenen Töne, und
+                   zwei Melodien übereinander ergeben Brei
+       versteckt - die Seite liegt in der Tasche
+     Gespielt wird nur, wenn alle drei es erlauben. */
+  const KEY = "advent.musik";
+  let gewollt = false, pausiert = false, laeuft = false, uhr = null, naechstes = 0;
+  try{ gewollt = localStorage.getItem(KEY) === "an"; }catch(e){}
 
   function weiter(){
     if(!laeuft) return;
     const l = lied(naechstes++, .055, .52);     /* leise und gemächlich */
     uhr = setTimeout(weiter, (l.dauer + 3.5) * 1000);
   }
-  function starten(){
-    if(laeuft) return;
-    laeuft = true;
-    hallHolen();
-    naechstes = Math.floor(Math.random() * LIEDER.length);
-    weiter();
-  }
-  function anhalten(){
-    laeuft = false;
-    if(uhr){ clearTimeout(uhr); uhr = null; }
+  /* Eine Stelle entscheidet, ob Klang kommt - so können sich die drei
+     Schalter nicht widersprechen. */
+  function pruefen(){
+    const soll = gewollt && !pausiert && !document.hidden;
+    if(soll === laeuft) return;
+    if(soll){
+      laeuft = true;
+      hallHolen();
+      naechstes = Math.floor(Math.random() * LIEDER.length);
+      weiter();
+    }else{
+      laeuft = false;
+      if(uhr){ clearTimeout(uhr); uhr = null; }
+    }
   }
   function umschalten(){
-    const neu = !laeuft;
-    merken(neu);
-    neu ? starten() : anhalten();
-    return neu;
+    gewollt = !gewollt;
+    try{ localStorage.setItem(KEY, gewollt ? "an" : "aus"); }catch(e){}
+    pruefen();
+    return gewollt;
   }
+  /* Solange ein Türchen offen ist: still. */
+  function pausieren(){ pausiert = true; pruefen(); }
+  function fortsetzen(){ pausiert = false; pruefen(); }
+  function starten(){ gewollt = true; pruefen(); }
 
-  /* Beim Wegschalten der Seite still sein - sonst klingelt es in der Tasche. */
-  document.addEventListener("visibilitychange", ()=>{
-    if(document.hidden) anhalten();
-    else if(an()) starten();
-  });
+  document.addEventListener("visibilitychange", pruefen);
 
+  /* musikAn() meldet den WUNSCH, nicht ob gerade Töne kommen - sonst zeigte
+     der Knopf "aus", während nur ein Türchen offen ist. */
   return { glocke:glocke, stufe:stufe, lied:lied, LIEDER:LIEDER, NOTEN:NOTEN,
-           musikAn:()=>laeuft, musikGemerkt:an, umschalten:umschalten,
-           starten:starten, anhalten:anhalten };
+           musikAn:()=>gewollt, musikGemerkt:()=>gewollt, musikKlingt:()=>laeuft,
+           umschalten:umschalten, starten:starten,
+           pausieren:pausieren, fortsetzen:fortsetzen };
 })();
