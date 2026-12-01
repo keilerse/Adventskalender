@@ -1,0 +1,65 @@
+/* =====================================================================
+   lesen.css – was der Lese-Kalender zusätzlich zu advent.css braucht.
+   ===================================================================== */
+
+/* Das Wort ist das Einzige, was zählt - entsprechend gross und ruhig.
+   Keine Displayschrift: Zum Lesenlernen braucht es die Buchstabenformen,
+   die im Heft stehen, nicht die verspielten. */
+.wortfeld{
+  display:flex;align-items:center;justify-content:center;
+  min-height:140px;padding:14px 10px;border-radius:var(--r-klein);
+  background:linear-gradient(var(--papier),var(--papier-tief));
+}
+.wort{
+  font-family:var(--schrift-text);font-weight:600;
+  font-size:clamp(2.6rem,16vw,4.2rem);line-height:1.1;letter-spacing:.06em;
+  color:var(--tinte);text-align:center;word-break:break-word;
+}
+.wort.kommt{animation:wortRein .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wortRein{0%{opacity:0;transform:scale(.65)}100%{opacity:1;transform:none}}
+.wort.weg{animation:wortRaus .3s ease-in forwards}
+@keyframes wortRaus{to{opacity:0;transform:translateY(-16px) scale(.9)}}
+
+.lese-knoepfe{display:grid;grid-template-columns:1.4fr 1fr;gap:9px}
+.knopf-nochmal{
+  background:linear-gradient(#cfd9e6,#9fb0c6);border-color:#6d7e95;box-shadow:0 5px 0 #56667c;
+  font-size:1.05rem;
+}
+.knopf-nochmal:active{box-shadow:0 2px 0 #56667c}
+.lese-hinweis{text-align:center;font-size:.76rem;opacity:.6}
+
+/* Die Karte darf im Lesemodus schmaler bleiben - weniger Unruhe. */
+.lese-karte{max-width:360px}
+
+/* ---------- Buchstaben anhaken ---------- */
+.karte-breit{max-width:400px}
+.buchstaben{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.buchstabe{
+  aspect-ratio:1;font-family:var(--schrift-text);font-weight:700;font-size:1.15rem;
+  color:var(--papier);background:rgba(255,255,255,.07);
+  border:2px solid rgba(255,255,255,.14);border-radius:9px;cursor:pointer;padding:0;
+  transition:transform .07s,background .15s,border-color .15s,color .15s;
+}
+.buchstabe:active{transform:translateY(2px)}
+.buchstabe.an{
+  background:linear-gradient(var(--gold),var(--warm));border-color:#fff2cf;color:var(--tinte);
+}
+.wortzahl{font-weight:600;font-size:.85rem;color:var(--gold)}
+.wortzahl.wenig{color:#ffb4a0}
+
+/* ---------- Belohnung ---------- */
+.fertig-bild.hampelt{animation:hampeln 1.6s ease-in-out infinite}
+@keyframes hampeln{
+  0%,100%{transform:rotate(-7deg) scale(1)}
+  50%{transform:rotate(7deg) scale(1.08)}
+}
+/* Die kleinen Bildchen, die beim Abschluss hereinregnen. */
+.konfetti{
+  position:fixed;top:-8vh;pointer-events:none;z-index:40;font-size:1.5rem;
+  animation:konfettiFall linear forwards;
+}
+@keyframes konfettiFall{
+  0%{opacity:0;transform:translateY(-8vh) rotate(0)}
+  10%{opacity:1}
+  100%{opacity:0;transform:translateY(104vh) translateX(var(--drift)) rotate(420deg)}
+}

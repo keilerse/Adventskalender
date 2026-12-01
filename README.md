@@ -133,3 +133,61 @@ Avatare), `tagStufe()` (wie der Dezember anzieht), `AUFGABEN` (zehn je Tag) und
 `DB` (die Datenbank) stehen oben in `advent.js`.
 Das Jahr steht als `JAHR` – für den nächsten Advent hochzählen, die alten Stände
 bleiben daneben erhalten.
+
+---
+
+# Lese-Adventskalender
+
+Dieselben 24 Türchen, aber zum **Lesenlernen** – für die erste Klasse.
+
+**Lesen:** https://keilerse.github.io/Adventskalender/lesen.html
+
+Hinter jedem Türchen stehen zehn Wörter, eines nach dem anderen, groß und ohne
+Ablenkung daneben. Das Kind liest vor, die Erwachsenen tippen **„Gelesen"** oder
+**„Nochmal"**. Richtig oder falsch entscheidet also kein Programm – was auf
+„Nochmal" geht, kommt am Ende des Türchens noch einmal. Wer nichts wiederholen
+musste, bekommt drei Sterne.
+
+## Die Buchstaben wachsen mit
+
+Unter **„Bekannte Buchstaben"** hakt man an, was in der Schule durchgenommen
+wurde. Ein Wort erscheint nur, wenn **jeder** seiner Buchstaben angehakt ist –
+so kann nichts kommen, was das Kind noch nicht lesen kann. Daneben steht immer,
+wie viele Wörter damit möglich sind.
+
+| | |
+|---|---|
+| Anfang (`M A L E I O S T N R U`) | 88 Wörter |
+| dazu `F D H B W K G P Z` | 264 Wörter |
+| alle | 311 Wörter |
+
+Jedes Kind hat seine eigene Buchstabenauswahl und seinen eigenen Baum – ein
+Erstklässler und ein Zweitklässler kommen sich nicht in die Quere. Alle Wörter
+sind höchstens fünf Buchstaben lang; die Liste steht als `WOERTER` in
+`lesen-woerter.js`, die Buchstabenreihenfolge als `BUCHSTABEN`.
+
+## Belohnung
+
+Jedes gelesene Wort spielt den nächsten Ton einer Fünftonleiter – nach zehn
+Wörtern ist von selbst eine kleine Melodie zusammengekommen. Ist das Türchen
+fertig, regnet es Bildchen und ein Glockenspiel spielt ein Weihnachtslied:
+*Morgen kommt der Weihnachtsmann*, *O Tannenbaum*, *Stille Nacht* und ein
+Glockenspiel-Lauf, reihum nach Türchen.
+
+Alles davon sind Volkslieder, lange gemeinfrei – und es wird ohnehin keine Datei
+geladen: Der Klang entsteht aus zwei Sinustönen (Grundton und Oktave, die
+schneller ausklingt) direkt in der Web Audio API. Damit stellt sich die Frage
+nach Lizenzen gar nicht erst.
+
+## Getrennt vom Rechen-Kalender
+
+Eigene Dateien (`lesen.html`, `lesen.css`, `lesen.js`, `lesen-woerter.js`),
+eigene Spielstände (`lesen.<kind>`) und ein eigener Zweig in der Datenbank
+(`<kind>-lesen`). Der Rechen-Kalender wird davon nicht berührt – er lief schon,
+als diese Variante dazukam, und ein Umbau wäre das falsche Risiko gewesen.
+Geteilt werden nur das Aussehen (`advent.css`), die Kinderliste und der
+Familiencode für die Kopplung.
+
+Probelauf und Kopplung funktionieren genauso: `?tag=N` und „Zweites Handy
+verbinden". Die Buchstabenauswahl bleibt dabei auf dem jeweiligen Gerät – sie
+passt nicht in die Firebase-Regeln und ist ohnehin eine Sache der Erwachsenen.

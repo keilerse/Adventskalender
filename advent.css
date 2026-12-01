@@ -209,7 +209,8 @@ body.ist-probe #app{padding-top:8px}
 .knopf-zahl{font-size:1.45rem;color:#6b3d00}
 
 .mini{
-  display:block;margin:0 auto;font-family:var(--schrift-text);font-weight:600;font-size:.85rem;
+  display:block;margin:7px auto 0;text-decoration:none;
+  font-family:var(--schrift-text);font-weight:600;font-size:.85rem;
   color:var(--papier);background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);
   border-radius:999px;padding:8px 18px;cursor:pointer;width:max-content;
 }

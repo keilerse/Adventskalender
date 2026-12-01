@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lese-Adventskalender</title>
+<link rel="icon" href="favicon-lesen.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon-lesen.png">
+<meta name="theme-color" content="#0b1b2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="advent.css?v=4">
+<link rel="stylesheet" href="lesen.css?v=1">
+</head>
+<body>
+<div class="probe-banner" id="probe-banner" hidden>
+  <span class="probe-text" id="probe-text"></span>
+  <label class="probe-wahl">
+    Tag
+    <select id="probe-tage">
+      <option value="0">echt</option>
+      <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+      <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+      <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+      <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+      <option value="13">13</option><option value="14">14</option><option value="15">15</option>
+      <option value="16">16</option><option value="17">17</option><option value="18">18</option>
+      <option value="19">19</option><option value="20">20</option><option value="21">21</option>
+      <option value="22">22</option><option value="23">23</option><option value="24">24</option>
+    </select>
+  </label>
+  <button class="probe-weg" id="btn-probe-weg" type="button">zurücksetzen</button>
+</div>
+
+<div class="schnee" id="schnee" aria-hidden="true"></div>
+
+<div id="app">
+  <section class="schirm is-active" id="schirm-kalender">
+    <h1 class="titel">
+      <span class="zeile1">Lese-Advent</span>
+      <span class="zeile2">24 Türchen bis Weihnachten</span>
+    </h1>
+
+    <button class="kind-leiste" id="btn-kind" type="button">
+      <span class="kind-bild" id="kind-bild">🙂</span>
+      <span class="kind-info">
+        <span class="kind-kopf">Wer liest?</span>
+        <span class="kind-name" id="kind-name"></span>
+      </span>
+      <span class="kind-pfeil">›</span>
+    </button>
+
+    <div class="baum-block">
+      <div class="baum" id="baum" aria-hidden="true"></div>
+      <div class="baum-text" id="baum-text"></div>
+    </div>
+
+    <div class="tueren" id="tueren"></div>
+
+    <p class="fuss" id="fuss"></p>
+
+    <button class="mini" id="btn-buchstaben" type="button">🔤 Bekannte Buchstaben</button>
+    <a class="mini" href="index.html">🎄 Zum Rechen-Kalender</a>
+    <button class="mini koppel-knopf" id="btn-koppeln" type="button">📱 Zweites Handy verbinden</button>
+    <p class="sync-zeile" id="sync-zeile"></p>
+  </section>
+</div>
+
+<!-- ============ LESEN ============ -->
+<div class="overlay" id="ov-tag">
+  <div class="tag-karte lese-karte">
+    <div class="tag-kopf">
+      <span class="tag-nr" id="tag-nr">1</span>
+      <span class="tag-fortschritt" id="tag-fortschritt"></span>
+      <button class="tag-zu" id="btn-tag-zu" type="button" aria-label="Zurück">✕</button>
+    </div>
+
+    <div class="schlitten">
+      <div class="schlitten-geschenke" id="schlitten"></div>
+      <div class="schlitten-bild">🛷</div>
+    </div>
+
+    <!-- Nur das Wort, groß und ruhig. Nichts daneben, was ablenkt. -->
+    <div class="wortfeld">
+      <div class="wort" id="wort">Oma</div>
+    </div>
+
+    <div class="lese-knoepfe">
+      <button class="knopf knopf-gelesen" id="btn-gelesen" type="button">✓ Gelesen</button>
+      <button class="knopf knopf-nochmal" id="btn-nochmal" type="button">↻ Nochmal</button>
+    </div>
+    <p class="lese-hinweis">Das Kind liest vor – die Erwachsenen tippen an.</p>
+  </div>
+</div>
+
+<!-- ============ TAG GESCHAFFT ============ -->
+<div class="overlay" id="ov-fertig">
+  <div class="overlay-karte">
+    <div class="fertig-bild hampelt" id="fertig-bild">🎁</div>
+    <h2 id="fertig-titel">Türchen geschafft!</h2>
+    <div class="sterne" id="fertig-sterne"></div>
+    <p id="fertig-text"></p>
+    <div class="spruch" id="fertig-spruch"></div>
+    <button class="knopf" id="btn-fertig-zu" type="button">Zum Kalender</button>
+  </div>
+</div>
+
+<!-- ============ BUCHSTABEN ============ -->
+<div class="overlay" id="ov-buchstaben">
+  <div class="overlay-karte karte-breit">
+    <h2>Bekannte Buchstaben</h2>
+    <p class="hinweis">Hakt an, was in der Schule schon durchgenommen wurde.
+       Es kommen nur Wörter, die ganz daraus bestehen.</p>
+    <div class="buchstaben" id="buchstaben"></div>
+    <p class="wortzahl" id="wortzahl"></p>
+    <div class="kind-knoepfe">
+      <button class="mini" id="btn-b-start" type="button">Anfang</button>
+      <button class="mini" id="btn-b-alle" type="button">Alle</button>
+    </div>
+    <button class="knopf" id="btn-b-ok" type="button">Fertig</button>
+  </div>
+</div>
+
+<!-- ============ KINDERWAHL ============ -->
+<div class="overlay" id="ov-kind">
+  <div class="overlay-karte">
+    <h2>Wer liest?</h2>
+    <div class="kind-gitter" id="kind-gitter"></div>
+    <div class="kind-knoepfe">
+      <button class="mini" id="btn-kind-neu" type="button">＋ Neues Kind</button>
+      <button class="mini" id="btn-kind-aendern" type="button">✏️ Umbenennen</button>
+    </div>
+    <button class="mini" id="btn-kind-zu" type="button">Zurück</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-name">
+  <div class="overlay-karte">
+    <h2 id="name-titel">Kind umbenennen</h2>
+    <input class="name-feld" id="name-feld" type="text" maxlength="14" placeholder="Name" autocomplete="off">
+    <div class="bild-wahl" id="bild-wahl"></div>
+    <button class="knopf" id="btn-name-ok" type="button">Fertig</button>
+    <button class="mini" id="btn-name-weg" type="button" hidden>Dieses Kind löschen</button>
+    <button class="mini" id="btn-name-zu" type="button">Abbrechen</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov-koppeln">
+  <div class="overlay-karte">
+    <div class="fertig-bild">📱</div>
+    <h2>Zweites Handy verbinden</h2>
+    <p>Schick diesen Link einmal an das andere Handy und tipp ihn dort an.</p>
+    <div class="koppel-link" id="koppel-link"></div>
+    <button class="knopf" id="btn-teilen" type="button">Link verschicken</button>
+    <button class="mini" id="btn-kopieren" type="button">Link kopieren</button>
+    <p class="hinweis" id="koppel-hinweis"></p>
+    <button class="mini" id="btn-koppel-zu" type="button">Zurück</button>
+  </div>
+</div>
+
+<script src="lesen-woerter.js?v=1"></script>
+<script src="lesen.js?v=1"></script>
+</body>
+</html>
