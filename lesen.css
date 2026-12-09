@@ -44,6 +44,12 @@
 .buchstabe.an{
   background:linear-gradient(var(--gold),var(--warm));border-color:#fff2cf;color:var(--tinte);
 }
+/* Die Lautverbindungen stehen abgesetzt darunter - sie sind etwas anderes
+   als Buchstaben, und das soll man sehen. */
+.laute-titel{font-size:.78rem;opacity:.7;margin-top:2px}
+.buchstaben.laute{grid-template-columns:repeat(4,1fr)}
+.buchstaben.laute .buchstabe{aspect-ratio:auto;padding:9px 2px;font-size:1rem;letter-spacing:.5px}
+.buchstaben.laute .buchstabe.an{background:linear-gradient(#8ef0a4,#3fa65c)}
 .wortzahl{font-weight:600;font-size:.85rem;color:var(--gold)}
 .wortzahl.wenig{color:#ffb4a0}
 

@@ -209,15 +209,31 @@ musste, bekommt drei Sterne.
 ## Die Buchstaben wachsen mit
 
 Unter **„Bekannte Buchstaben"** hakt man an, was in der Schule durchgenommen
-wurde. Ein Wort erscheint nur, wenn **jeder** seiner Buchstaben angehakt ist –
+wurde. Ein Wort erscheint nur, wenn **jeder** seiner Bausteine angehakt ist –
 so kann nichts kommen, was das Kind noch nicht lesen kann. Daneben steht immer,
 wie viele Wörter damit möglich sind.
 
+**Buchstaben und Laute sind dabei zweierlei.** Wer E und I kennt, kann „ein"
+noch lange nicht lesen: *ei* ist ein eigener Laut und wird eigens gelernt.
+Dasselbe gilt für *au, eu, äu, ch, sch, ie, pf, ng, qu* und *ck*. Diese
+Verbindungen stehen deshalb in einer zweiten Reihe und werden getrennt
+angehakt; beim Zerlegen eines Wortes gehen sie **vor** den Einzelbuchstaben,
+und die längste zuerst – sonst rutschte „sch" als „s"+„ch" durch.
+
+```
+ein    → EI-N          Schaf  → SCH-A-F
+Bauch  → B-AU-CH       Jacke  → J-A-CK-E
+Liste  → L-I-S-T-E     Oma    → O-M-A
+```
+
 | | |
 |---|---|
-| Anfang (`M A L E I O S T N R U`) | 88 Wörter |
-| dazu `F D H B W K G P Z` | 264 Wörter |
-| alle | 311 Wörter |
+| Anfang (`M A L E I O S T N R U`, keine Laute) | 97 Wörter, **kein einziges mit ei** |
+| dazu `F D H B W K G P Z` | 256 Wörter |
+| alles | 360 Wörter |
+
+Das **ß** gibt es nicht: Es kommt in der ersten Klasse noch nicht vor und ist
+aus Buchstabenwahl und Wortliste entfernt.
 
 Jedes Kind hat seine eigene Buchstabenauswahl und seinen eigenen Baum – ein
 Erstklässler und ein Zweitklässler kommen sich nicht in die Quere. Alle Wörter

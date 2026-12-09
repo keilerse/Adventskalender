@@ -89,10 +89,13 @@
   const geschafft = () => Object.keys(stand[JAHR] || {})
                                 .filter(t => stand[JAHR][t].fertig).length;
 
+  /* Angehakt sind Buchstaben UND Lautverbindungen in einer Liste - beim
+     Zerlegen eines Wortes stehen sie gleichrangig nebeneinander. */
+  const ERLAUBT = BUCHSTABEN.concat(LAUTE);
   function buchstabenLaden(){
     try{
       const b = JSON.parse(localStorage.getItem(buchstKey()) || "null");
-      if(Array.isArray(b) && b.length) return b.filter(x => BUCHSTABEN.indexOf(x) >= 0);
+      if(Array.isArray(b) && b.length) return b.filter(x => ERLAUBT.indexOf(x) >= 0);
     }catch(e){}
     return START_BUCHSTABEN.slice();
   }
@@ -505,11 +508,11 @@
     syncen(true);
   }
 
-  /* ================= Buchstaben ================= */
-  function buchstabenZeichnen(){
-    const box = $("buchstaben");
+  /* ================= Buchstaben und Laute ================= */
+  function tastenReihe(boxId, liste){
+    const box = $(boxId);
     box.innerHTML = "";
-    BUCHSTABEN.forEach(b => {
+    liste.forEach(b => {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "buchstabe" + (bekannt.indexOf(b) >= 0 ? " an" : "");
@@ -523,6 +526,10 @@
       });
       box.appendChild(el);
     });
+  }
+  function buchstabenZeichnen(){
+    tastenReihe("buchstaben", BUCHSTABEN);
+    tastenReihe("laute", LAUTE);
     const n = moeglicheWoerter(bekannt).length;
     const el = $("wortzahl");
     el.textContent = n === 0 ? "Noch kein Wort möglich – bitte mehr anhaken."
@@ -660,7 +667,7 @@
     bekannt = START_BUCHSTABEN.slice(); buchstabenSichern(); buchstabenZeichnen();
   });
   $("btn-b-alle").addEventListener("click", ()=>{
-    bekannt = BUCHSTABEN.slice(); buchstabenSichern(); buchstabenZeichnen();
+    bekannt = ERLAUBT.slice(); buchstabenSichern(); buchstabenZeichnen();
   });
 
   $("btn-kind").addEventListener("click", ()=>{
@@ -718,6 +725,7 @@
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) syncen(true); });
 
   window.LESEN = { lauf:lauf, standJetzt:()=>stand, bekannt:()=>bekannt,
+                   LAUTE:LAUTE, BUCHSTABEN:BUCHSTABEN,
                    tagWoerter:tagWoerter, heute:heute, kind:()=>kind,
                    kinder:()=>kinder, code:()=>code, dbZweig:dbZweig,
                    probe:probe, probeTag:probeTag, syncen:syncen,
